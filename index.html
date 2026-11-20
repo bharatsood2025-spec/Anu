@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>A Little Universe Just For You 💫</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#020108;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#fff;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  body{cursor:none;--lx:18%;--ly:50%}
+  body.portrait{--lx:50%;--ly:16%}
+  @media (hover:none){body{cursor:auto}}
+  canvas{position:fixed;inset:0;display:block}
+  #bg{z-index:0} #fx{z-index:1}
+
+  /* ---------- Header ---------- */
+  #header{position:fixed;top:16px;left:0;right:0;text-align:center;pointer-events:none;z-index:6}
+  body.portrait #header{top:auto;bottom:18px}
+  #header h1{font-size:clamp(18px,3.6vw,30px);font-weight:600;letter-spacing:1px;
+    background:linear-gradient(90deg,#ffb3e6,#ffd98a,#9fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 12px rgba(255,150,220,.35))}
+  #hint{margin-top:6px;font-size:clamp(12px,2.4vw,15px);color:#e7d9ff;opacity:.85;transition:opacity 1s;animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  /* ---------- Sun ---------- */
+  #sun{position:fixed;border-radius:50%;z-index:2;
+    background:radial-gradient(circle at 50% 50%,#fffbe6 0%,#ffe680 28%,#ffb52e 55%,#ff7a12 78%,#e04a00 100%);
+    box-shadow:0 0 60px 20px rgba(255,190,80,.65),0 0 160px 70px rgba(255,130,30,.35),0 0 320px 140px rgba(255,90,20,.15)}
+  #sun::before{content:'';position:absolute;inset:0;border-radius:50%;opacity:.18;mix-blend-mode:overlay;
+    background-image:radial-gradient(rgba(255,255,255,.9) 1px,transparent 2.5px),radial-gradient(rgba(180,60,0,.8) 1px,transparent 3px);
+    background-size:11px 11px,17px 17px;background-position:0 0,5px 7px;animation:spin 120s linear infinite}
+  #sun::after{content:'';position:absolute;inset:-12%;border-radius:50%;z-index:-1;
+    background:radial-gradient(closest-side,transparent 0 76%,rgba(255,210,110,.7) 80%,rgba(255,150,50,.3) 88%,transparent 100%);
+    animation:corona 4s ease-in-out infinite}
+  @keyframes corona{50%{transform:scale(1.05);opacity:.75}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Planets ---------- */
+  .body{position:fixed;z-index:3}
+  .ball{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;z-index:1;
+    transition:transform .3s, filter .3s}
+  .body:hover .ball,.body:hover .sat{transform:scale(1.1);filter:brightness(1.25)}
+  .body.pop .ball{animation:pop .5s ease}
+  @keyframes pop{40%{transform:scale(1.3)}}
+  .shade{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,255,240,.18) 0%,transparent 28%,rgba(0,0,0,.45) 58%,rgba(0,0,0,.92) 88%)}
+  .label{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;
+    font-size:clamp(9px,1.4vw,12px);letter-spacing:2px;color:rgba(220,210,255,.6);pointer-events:none;text-transform:uppercase}
+  body.portrait .label{left:calc(100% + 12px);top:50%;transform:translateY(-50%)}
+  body.portrait [data-key="saturn"] .label{left:calc(160% + 6px)}
+
+  .mercury{background:
+      radial-gradient(circle at 35% 30%,#8d857d 0 6%,transparent 7%),
+      radial-gradient(circle at 62% 58%,#857c74 0 9%,transparent 10%),
+      radial-gradient(circle at 45% 75%,#91897f 0 5%,transparent 6%),
+      radial-gradient(circle at 70% 25%,#968d84 0 4%,transparent 5%),
+      radial-gradient(circle at 40% 40%,#c4bbb2,#8c847c 60%,#5f5852)}
+  .venus{background:
+      radial-gradient(ellipse at 40% 35%,rgba(255,245,215,.7),transparent 45%),
+      repeating-linear-gradient(160deg,#f3d9a4 0 8%,#e2bd7c 8% 14%,#efcf94 14% 22%,#d9b06a 22% 26%)}
+  .earth{background:radial-gradient(circle at 40% 40%,#3f93e8,#14488a 65%,#0a2650);
+    box-shadow:0 0 14px 2px rgba(90,170,255,.45)}
+  .earth .surface{position:absolute;top:0;left:0;width:200%;height:100%;animation:rotateEarth 40s linear infinite;
+    background:
+      radial-gradient(ellipse 9% 14% at 12% 42%,rgba(255,255,255,.75),transparent 70%),
+      radial-gradient(ellipse 12% 6% at 33% 70%,rgba(255,255,255,.6),transparent 70%),
+      radial-gradient(ellipse 10% 22% at 8% 55%,#3f8f3a 0 60%,transparent 62%),
+      radial-gradient(ellipse 8% 14% at 20% 32%,#5a9c46 0 60%,transparent 62%),
+      radial-gradient(ellipse 7% 18% at 28% 58%,#8a7a45 0 55%,transparent 60%),
+      radial-gradient(ellipse 12% 7% at 40% 25%,#4a8d3e 0 60%,transparent 62%),
+      radial-gradient(ellipse 30% 6% at 25% 4%,#f2f6ff 0 60%,transparent 62%),
+      radial-gradient(ellipse 30% 6% at 25% 97%,#f2f6ff 0 60%,transparent 62%);
+    background-size:50% 100%;background-repeat:repeat-x}
+  @keyframes rotateEarth{to{transform:translateX(-50%)}}
+  .moon{background:
+      radial-gradient(circle at 60% 40%,#8f8f8f 0 13%,transparent 14%),
+      radial-gradient(circle at 35% 65%,#9a9a9a 0 11%,transparent 12%),
+      radial-gradient(circle at 35% 35%,#f2f2f2,#bdbdbd 55%,#7d7d7d)}
+  .mars{background:
+      radial-gradient(ellipse 22% 9% at 50% 6%,#fff6f0 0 60%,transparent 65%),
+      radial-gradient(ellipse 25% 14% at 40% 55%,#7a2a10 0 50%,transparent 70%),
+      radial-gradient(ellipse 18% 10% at 66% 38%,#8a3414 0 50%,transparent 70%),
+      radial-gradient(circle at 40% 40%,#e2733f,#c1440e 55%,#7a2208)}
+  .jupiter{background:
+      repeating-linear-gradient(178deg,#f2e2c8 0 7%,#c98d5a 7% 12%,#e8c7a0 12% 19%,#a8673e 19% 23%,#f5e8d2 23% 30%,#d4a676 30% 34%)}
+  .jupiter::before{content:'';position:absolute;left:55%;top:60%;width:22%;height:12%;border-radius:50%;
+    background:radial-gradient(#d4553a,#a83a26 70%,#c9885e);box-shadow:0 0 4px rgba(120,40,20,.5)}
+  .saturn{background:repeating-linear-gradient(178deg,#f6e3b0 0 10%,#ddbd7c 10% 16%,#efd79d 16% 26%,#c9a463 26% 30%)}
+  .sat{position:relative;width:100%;height:100%;transform:rotate(-14deg);transition:transform .3s, filter .3s}
+  .ring{position:absolute;left:-60%;top:-60%;width:220%;height:220%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(closest-side,transparent 0 49%,rgba(170,150,110,.5) 51%,rgba(230,210,165,.9) 57%,rgba(205,182,135,.9) 65%,rgba(90,75,50,.25) 68%,rgba(220,200,155,.85) 71%,rgba(190,170,130,.55) 81%,transparent 84%)}
+  .ring.back{clip-path:inset(0 0 50% 0);transform:scaleY(.26);z-index:0}
+  .ring.front{clip-path:inset(50% 0 0 0);transform:scaleY(.26);z-index:2}
+  .uranus{background:
+      repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 12%,transparent 12% 24%),
+      radial-gradient(circle at 40% 40%,#d5f7f8,#86d6de 55%,#4c9fb0)}
+  .neptune{background:
+      radial-gradient(ellipse 16% 9% at 58% 58%,#1c2a78 0 60%,transparent 70%),
+      radial-gradient(ellipse 20% 3% at 40% 35%,rgba(255,255,255,.55),transparent 70%),
+      radial-gradient(circle at 40% 40%,#6f95f0,#3550c8 55%,#1a2a80)}
+
+  /* ---------- UFO ---------- */
+  #ufo{position:fixed;left:0;top:0;width:100px;height:60px;z-index:8;pointer-events:none;will-change:transform}
+  #ufo svg{position:relative;z-index:2;width:100px;height:60px;filter:drop-shadow(0 0 10px rgba(140,255,200,.45))}
+  #beam{position:absolute;left:5px;top:48px;width:90px;height:40px;z-index:1;opacity:0;transition:opacity .25s;
+    clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+    background:linear-gradient(rgba(255,255,170,.85),rgba(255,240,170,.05))}
+  .light{animation:blink 1s infinite}
+  .light:nth-child(odd){animation-delay:.5s}
+  @keyframes blink{50%{fill:#ff6bd6}}
+  #dot{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;z-index:9;pointer-events:none;
+    background:#fff;box-shadow:0 0 10px 3px rgba(255,180,240,.9)}
+  @media (hover:none){#dot{display:none}}
+
+  /* ---------- Compliment card ---------- */
+  #card{position:fixed;width:min(300px,88vw);padding:16px 18px;border-radius:18px;z-index:10;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,120,200,.25),rgba(120,140,255,.25));
+    border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 10px 40px rgba(255,100,200,.25);
+    opacity:0;transform:scale(.7);transition:opacity .35s, transform .35s cubic-bezier(.3,1.6,.5,1)}
+  #card.show{opacity:1;transform:scale(1)}
+  #card .ct{font-size:13px;color:#ffd6f2;margin-bottom:6px;letter-spacing:.5px}
+  #card .cx{font-size:clamp(16px,3.4vw,19px);line-height:1.4;font-weight:500}
+
+  .heart{position:fixed;z-index:9;pointer-events:none;font-size:20px;animation:rise 1.6s ease-out forwards}
+  @keyframes rise{
+    0%{transform:translate(-50%,-50%) scale(.4);opacity:1}
+    100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--r));opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
+
+<div id="header">
+  <h1>A little universe, just for you 💫</h1>
+  <div id="hint">✨ Tap the Sun, any planet or any star ✨</div>
+</div>
+
+<div id="sun" data-key="sun"></div>
+
+<div class="body" data-key="mercury"><div class="ball mercury"><i class="shade"></i></div><div class="label">Mercury</div></div>
+<div class="body" data-key="venus"><div class="ball venus"><i class="shade"></i></div><div class="label">Venus</div></div>
+<div class="body" data-key="earth"><div class="ball earth"><div class="surface"></div><i class="shade"></i></div><div class="label">Earth</div></div>
+<div class="body" data-key="moon"><div class="ball moon"><i class="shade"></i></div></div>
+<div class="body" data-key="mars"><div class="ball mars"><i class="shade"></i></div><div class="label">Mars</div></div>
+<div class="body" data-key="jupiter"><div class="ball jupiter"><i class="shade"></i></div><div class="label">Jupiter</div></div>
+<div class="body" data-key="saturn">
+  <div class="sat"><div class="ring back"></div><div class="ball saturn"><i class="shade"></i></div><div class="ring front"></div></div>
+  <div class="label">Saturn</div>
+</div>
+<div class="body" data-key="uranus"><div class="ball uranus"><i class="shade"></i></div><div class="label">Uranus</div></div>
+<div class="body" data-key="neptune"><div class="ball neptune"><i class="shade"></i></div><div class="label">Neptune</div></div>
+
+<!-- UFO -->
+<div id="ufo">
+  <div id="beam"></div>
+  <svg viewBox="0 0 120 70">
+    <defs>
+      <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e6ecf7"/><stop offset=".5" stop-color="#9aa6bd"/><stop offset="1" stop-color="#5b6478"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="60" cy="27" rx="9" ry="10" fill="#7CFC8A"/>
+    <ellipse cx="56.5" cy="26" rx="2.4" ry="3.2" fill="#111"/>
+    <ellipse cx="63.5" cy="26" rx="2.4" ry="3.2" fill="#111"/>
+    <path d="M57 31 Q60 33.5 63 31" stroke="#111" stroke-width="1.2" fill="none"/>
+    <ellipse cx="60" cy="30" rx="24" ry="21" fill="rgba(160,220,255,.35)" stroke="rgba(220,245,255,.8)" stroke-width="1.5"/>
+    <ellipse cx="52" cy="20" rx="6" ry="4" fill="rgba(255,255,255,.55)"/>
+    <ellipse cx="60" cy="44" rx="56" ry="14" fill="url(#hull)"/>
+    <ellipse cx="60" cy="39" rx="40" ry="5" fill="#dfe6f3" opacity=".7"/>
+    <g>
+      <circle class="light" cx="18" cy="46" r="3.5" fill="#ffe46b"/>
+      <circle class="light" cx="39" cy="50" r="3.5" fill="#ffe46b"/>
+      <circle class="light" cx="60" cy="52" r="3.5" fill="#ffe46b"/>
+      <circle class="light" cx="81" cy="50" r="3.5" fill="#ffe46b"/>
+      <circle class="light" cx="102" cy="46" r="3.5" fill="#ffe46b"/>
+    </g>
+  </svg>
+</div>
+<div id="dot"></div>
+<div id="card"><div class="ct"></div><div class="cx"></div></div>
+
+<script>
+/* ============================================================
+   ✏️ PERSONALISE HERE
+   Put her name below (e.g. "Riya") — it'll appear on every card.
+   Leave it as "" to not show a name.
+   ============================================================ */
+const HER_NAME = "";
+
+const COMPLIMENTS = {
+  sun: {title:"☀️ The Sun says", lines:[
+    "You're my sunshine ☀️ — my whole world revolves around you",
+    "Even the Sun is jealous — you're the warmest light in my life",
+    "Every planet orbits the Sun, and my heart orbits you 💛"
+  ]},
+  mercury: {title:"☄️ Mercury says", lines:[
+    "My heart races faster than Mercury whenever I see you 💓",
+    "Mercury is the closest to the Sun, and I want to be that close to you",
+    "You're hotter than Mercury at noon 🔥"
+  ]},
+  venus: {title:"💗 Venus says", lines:[
+    "Venus is named after the goddess of love… must have been inspired by you 💗",
+    "Your eyes shine brighter than Venus in the evening sky",
+    "You're the most gorgeous thing my eyes have ever orbited"
+  ]},
+  earth: {title:"🌍 Earth says", lines:[
+    "You're so beautiful… I love you 💖",
+    "Out of 8 billion people on this planet, you're my favourite one 🌍",
+    "Earth has oceans, mountains and sunsets — and you're still the prettiest thing on it",
+    "Home isn't a place. Home is wherever you are 🏡💕"
+  ]},
+  moon: {title:"🌙 The Moon says", lines:[
+    "The moon lights up the night — you light up my whole life 🌙",
+    "I love you to the moon and back… and back again 🚀",
+    "Even the moon gets jealous of your glow"
+  ]},
+  mars: {title:"❤️ Mars says", lines:[
+    "Mars is red, but nothing makes me blush like you do ❤️",
+    "I'd fly all the way to Mars just to see you smile",
+    "You're out of this world — literally the best thing in the solar system"
+  ]},
+  jupiter: {title:"🪐 Jupiter says", lines:[
+    "I love your big apple cheeks 🍎 — cutest cheeks in the whole galaxy",
+    "Those chubby cheeks when you smile? My absolute weakness 🥹",
+    "Jupiter is the biggest planet, but my crush on you is even bigger",
+    "You've got more gravity than Jupiter — I keep getting pulled towards you 💞"
+  ]},
+  saturn: {title:"💍 Saturn says", lines:[
+    "Saturn has rings, but you deserve one more than any planet 💍",
+    "Your smile has more sparkle than all of Saturn's rings ✨",
+    "If I could, I'd wrap the rings of Saturn around your finger"
+  ]},
+  uranus: {title:"🩵 Uranus says", lines:[
+    "Uranus spins sideways — that's exactly what you do to my head 🙃",
+    "It's freezing out here, but one thought of you and I melt 🩵",
+    "There's nobody like you in this whole solar system"
+  ]},
+  neptune: {title:"💙 Neptune says", lines:[
+    "Your eyes are deeper than Neptune's oceans 💙",
+    "Neptune is the farthest planet, but you're always closest to my heart",
+    "It's cold out here on Neptune, but thinking of you keeps me warm"
+  ]},
+  star: {title:"⭐ A star says", lines:[
+    "You're a star ⭐ — and the prettiest one up here",
+    "All these stars together can't match the sparkle in your eyes",
+    "I wished on this star… it said you're already my wish come true 🌠",
+    "You shine without even trying ✨",
+    "Your laugh is my favourite sound in the universe",
+    "Your smile could light up an entire galaxy 😊",
+    "You're the cutest person in every universe — parallel ones included",
+    "You make my heart do zero-gravity flips 💫"
+  ]},
+  space: {title:"🛸 The UFO says", lines:[
+    "Even in the emptiest corner of space, I'd still be thinking of you 💫",
+    "Space is infinite — and so is how much I adore you",
+    "You make the whole universe feel warm 🥰",
+    "Somewhere between all these stars, I fell for you",
+    "We came from a galaxy far away just to tell you: you're adorable 👽"
+  ]}
+};
+const idx={};
+for(const k in COMPLIMENTS){COMPLIMENTS[k].lines.sort(()=>Math.random()-.5);idx[k]=0;}
+function nextLine(k){const L=COMPLIMENTS[k].lines;const s=L[idx[k]%L.length];idx[k]++;return s;}
+
+/* ---------- layout: Sun on one side, planets in real order ---------- */
+const ORDER=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+const REL={mercury:.34,venus:.52,earth:.56,mars:.42,jupiter:1.25,saturn:1.0,uranus:.72,neptune:.7}; // relative sizes (not to scale)
+const el={}; document.querySelectorAll('.body').forEach(b=>el[b.dataset.key]=b);
+const sunEl=document.getElementById('sun');
+let W,H,land,sun={x:0,y:0,r:0},dist={},earthC={x:0,y:0},earthD=0,moonD=0,DPR;
+
+function place(e,cx,cy,d){e.style.width=d+'px';e.style.height=d+'px';e.style.left=(cx-d/2)+'px';e.style.top=(cy-d/2)+'px';}
+
+function layout(){
+  W=innerWidth;H=innerHeight;land=W>=H;
+  document.body.classList.toggle('portrait',!land);
+  const short=Math.min(W,H),long=Math.max(W,H);
+  const S=land?H*1.15:W*1.25;
+  const a0=-S*.32, p0=land?H*.56:W*.42;
+  const xy=(a,p)=>land?{x:a,y:p}:{x:p,y:a};
+  sun={...xy(a0,p0),r:S/2};
+  place(sunEl,sun.x,sun.y,S);
+  const start=a0+S/2+short*.05, end=long-short*.05-(land?0:70);
+  const eff=k=>REL[k]*(k==='saturn'&&land?2.1:1);
+  const sumEff=ORDER.reduce((s,k)=>s+eff(k),0);
+  const minGap=short*.03;
+  const u=Math.min(short*(land?.14:.15),(end-start-8*minGap)/sumEff);
+  const gap=(end-start-sumEff*u)/8;
+  let c=start+gap*.5;
+  for(const k of ORDER){
+    const d=REL[k]*u, e=eff(k)*u, center=c+e/2; c+=e+gap;
+    const p=xy(center,p0); place(el[k],p.x,p.y,d); dist[k]=center-a0;
+    if(k==='earth'){earthC=p;earthD=d;}
+  }
+  moonD=Math.max(7,earthD*.27);
+  drawBG();
+  makeStars();
+}
+
+/* ---------- realistic background (drawn once) ---------- */
+const bg=document.getElementById('bg'),bx=bg.getContext('2d');
+const fx=document.getElementById('fx'),ctx=fx.getContext('2d');
+function sizeCanvas(c,g){c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(DPR,0,0,DPR,0,0);}
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+
+function drawBG(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  sizeCanvas(bg,bx);sizeCanvas(fx,ctx);
+  const g=bx, short=Math.min(W,H);
+  // deep space, warmed near the sun
+  let gr=g.createRadialGradient(sun.x,sun.y,0,sun.x,sun.y,Math.hypot(W,H));
+  gr.addColorStop(0,'#4a1d06');gr.addColorStop(.22,'#1c0a16');gr.addColorStop(.55,'#08051a');gr.addColorStop(1,'#020108');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+
+  g.globalCompositeOperation='lighter';
+  // nebula clouds
+  const neb=[[.78,.18,.45,'190,60,170',.16],[.95,.9,.5,'40,150,190',.14],[.5,.95,.4,'110,60,200',.13],[.62,.5,.3,'230,90,120',.07]];
+  for(const[nx,ny,nr,col,a]of neb){
+    for(let i=0;i<6;i++){
+      const x=W*nx+gauss()*short*.25,y=H*ny+gauss()*short*.25,r=short*nr*(.5+Math.random()*.6);
+      const n=g.createRadialGradient(x,y,0,x,y,r);
+      n.addColorStop(0,`rgba(${col},${a*.6})`);n.addColorStop(1,`rgba(${col},0)`);
+      g.fillStyle=n;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    }
+  }
+  // milky way band (diagonal)
+  const A={x:W*.2,y:H*1.1},B={x:W*1.05,y:-H*.1};
+  const bdx=B.x-A.x,bdy=B.y-A.y,bl=Math.hypot(bdx,bdy),nx=-bdy/bl,ny=bdx/bl;
+  for(let i=0;i<70;i++){
+    const t=Math.random(),off=gauss()*short*.08;
+    const x=A.x+bdx*t+nx*off,y=A.y+bdy*t+ny*off,r=short*(.08+Math.random()*.14);
+    const n=g.createRadialGradient(x,y,0,x,y,r);
+    const col=Math.random()<.5?'150,140,220':'220,180,210';
+    n.addColorStop(0,`rgba(${col},.05)`);n.addColorStop(1,`rgba(${col},0)`);
+    g.fillStyle=n;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  }
+  // star dust: half concentrated in the band
+  const N=Math.round(W*H/110);
+  for(let i=0;i<N;i++){
+    let x,y;
+    if(i%2){const t=Math.random(),off=gauss()*short*.13;x=A.x+bdx*t+nx*off;y=A.y+bdy*t+ny*off;}
+    else{x=Math.random()*W;y=Math.random()*H;}
+    g.fillStyle=`rgba(${200+Math.random()*55|0},${200+Math.random()*55|0},255,${.15+Math.random()*.55})`;
+    g.fillRect(x,y,Math.random()<.9?.8:1.4,Math.random()<.9?.8:1.4);
+  }
+  g.globalCompositeOperation='source-over';
+  // dark dust lanes inside the band
+  for(let i=0;i<25;i++){
+    const t=Math.random(),off=gauss()*short*.025;
+    const x=A.x+bdx*t+nx*off,y=A.y+bdy*t+ny*off,r=short*(.03+Math.random()*.05);
+    const n=g.createRadialGradient(x,y,0,x,y,r);
+    n.addColorStop(0,'rgba(5,2,12,.35)');n.addColorStop(1,'rgba(5,2,12,0)');
+    g.fillStyle=n;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  }
+  // orbit lines
+  g.lineWidth=1;
+  for(const k of ORDER){
+    g.strokeStyle='rgba(200,190,255,.13)';
+    g.beginPath();g.arc(sun.x,sun.y,dist[k],0,Math.PI*2);g.stroke();
+  }
+  // asteroid belt between Mars and Jupiter
+  const rb=(dist.mars+dist.jupiter)/2,spread=(dist.jupiter-dist.mars)*.14;
+  for(let i=0;i<900;i++){
+    const ang=Math.random()*Math.PI*2,r=rb+gauss()*spread;
+    const x=sun.x+Math.cos(ang)*r,y=sun.y+Math.sin(ang)*r;
+    if(x<0||y<0||x>W||y>H)continue;
+    g.fillStyle=`rgba(${170+Math.random()*50|0},${150+Math.random()*40|0},${130+Math.random()*30|0},${.3+Math.random()*.5})`;
+    const s=.7+Math.random()*1.6;g.fillRect(x,y,s,s);
+  }
+}
+
+/* ---------- twinkling (clickable) stars ---------- */
+let stars=[],shooting=null;
+function makeStars(){
+  stars=[];const n=Math.round(W*H/7000);
+  while(stars.length<n){
+    const x=Math.random()*W,y=Math.random()*H;
+    if(Math.hypot(x-sun.x,y-sun.y)<sun.r*1.25)continue;
+    const big=Math.random()<.15;
+    stars.push({x,y,r:big?1.5+Math.random()*1.3:.5+Math.random()*.9,big,ph:Math.random()*6.28,sp:.001+Math.random()*.003,flash:-1e9,
+      c:['#ffffff','#ffe9c4','#cfe3ff','#ffd1f0','#bfe0ff'][Math.floor(Math.random()*5)]});
+  }
+}
+function drawFX(t){
+  ctx.clearRect(0,0,W,H);
+  for(const s of stars){
+    const f=Math.max(0,1-(t-s.flash)/900);
+    const a=.45+Math.sin(t*s.sp+s.ph)*.4, r=s.r*(1+f*3);
+    ctx.globalAlpha=Math.min(1,a+f);ctx.fillStyle=s.c;
+    ctx.beginPath();ctx.arc(s.x,s.y,r,0,6.283);ctx.fill();
+    if(s.big||f>0){
+      ctx.globalAlpha=a*.5+f;ctx.strokeStyle=s.c;ctx.lineWidth=.6;const L=r*3.5;
+      ctx.beginPath();ctx.moveTo(s.x-L,s.y);ctx.lineTo(s.x+L,s.y);ctx.moveTo(s.x,s.y-L);ctx.lineTo(s.x,s.y+L);ctx.stroke();
+    }
+  }
+  if(!shooting&&Math.random()<.004)
+    shooting={x:W*.3+Math.random()*W*.6,y:Math.random()*H*.4,vx:6+Math.random()*4,vy:3+Math.random()*2,life:1};
+  if(shooting){
+    const s=shooting;s.x+=s.vx;s.y+=s.vy;s.life-=.018;
+    const g=ctx.createLinearGradient(s.x,s.y,s.x-s.vx*12,s.y-s.vy*12);
+    g.addColorStop(0,`rgba(255,255,255,${Math.max(0,s.life)})`);g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*12,s.y-s.vy*12);ctx.stroke();
+    if(s.life<=0||s.x>W||s.y>H)shooting=null;
+  }
+  ctx.globalAlpha=1;
+}
+
+addEventListener('resize',layout);layout();
+
+/* ---------- UFO movement ---------- */
+const ufo=document.getElementById('ufo'),beam=document.getElementById('beam'),dot=document.getElementById('dot');
+const pos={x:W*.6,y:H*.3},tgt={x:W*.6,y:H*.3};
+let off=40,lastInput=-1e9,nextWander=0,beamUntil=0,tilt=0;
+
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  tgt.x=e.clientX;tgt.y=e.clientY;lastInput=performance.now();
+  dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+});
+
+function frame(t){
+  const idle=t-lastInput>3500;
+  if(idle&&t>nextWander&&t>beamUntil){
+    tgt.x=70+Math.random()*(W-140);tgt.y=140+Math.random()*(H-200);
+    nextWander=t+2500+Math.random()*2500;
+  }
+  const ease=(idle&&t>beamUntil)?.02:.14;
+  const dx=tgt.x-pos.x,dy=tgt.y-pos.y;
+  pos.x+=dx*ease;pos.y+=dy*ease;
+  const beaming=t<beamUntil;
+  off+=((beaming?120:38)-off)*.12;
+  tilt+=(Math.max(-22,Math.min(22,dx*ease*2.5))-tilt)*.12;
+  ufo.style.transform=`translate(${pos.x-50}px,${pos.y-off-50+Math.sin(t/280)*3}px) rotate(${tilt}deg)`;
+  beam.style.opacity=beaming?1:0;beam.style.height=(off+2)+'px';
+  // moon orbits the earth
+  const ma=t*.00035, mr=earthD*.95;
+  place(el.moon,earthC.x+Math.cos(ma)*mr,earthC.y+Math.sin(ma)*mr*.55,moonD);
+  el.moon.style.zIndex=Math.sin(ma)>0?4:2;
+  drawFX(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- clicks / taps ---------- */
+const card=document.getElementById('card'),ct=card.querySelector('.ct'),cx=card.querySelector('.cx');
+const hint=document.getElementById('hint');let cardTimer;
+
+addEventListener('pointerdown',e=>{
+  const x=e.clientX,y=e.clientY,now=performance.now();
+  let key='space';
+  const hit=e.target.closest('[data-key]');
+  if(hit){
+    key=hit.dataset.key;
+    if(hit.classList.contains('body')){hit.classList.remove('pop');void hit.offsetWidth;hit.classList.add('pop');}
+  }else{
+    const R=e.pointerType==='touch'?26:18;let best=null,bd=R*R;
+    for(const s of stars){const d=(s.x-x)**2+(s.y-y)**2;if(d<bd){bd=d;best=s;}}
+    if(best){key='star';best.flash=now;}
+  }
+  tgt.x=x;tgt.y=y;lastInput=now;beamUntil=now+1200;nextWander=now+3500;
+  hearts(x,y);showCard(key,x,y);hint.style.opacity=0;
+});
+
+function showCard(key,x,y){
+  const C=COMPLIMENTS[key];
+  ct.textContent=C.title+(HER_NAME?` to ${HER_NAME}`:'');
+  cx.textContent=nextLine(key);
+  const cw=Math.min(300,W*.88);
+  card.style.left=Math.max(10,Math.min(W-cw-10,x-cw/2))+'px';
+  if(y<H*.55){card.style.top=(y+45)+'px';card.style.bottom='auto';}
+  else{card.style.top='auto';card.style.bottom=(H-y+45)+'px';}
+  card.classList.remove('show');void card.offsetWidth;card.classList.add('show');
+  clearTimeout(cardTimer);cardTimer=setTimeout(()=>card.classList.remove('show'),4500);
+}
+
+function hearts(x,y){
+  const icons=['💖','💕','✨','💗','⭐','💞'];
+  for(let i=0;i<9;i++){
+    const h=document.createElement('div');h.className='heart';
+    h.textContent=icons[Math.floor(Math.random()*icons.length)];
+    h.style.left=x+'px';h.style.top=y+'px';
+    const a=Math.random()*6.283,d=50+Math.random()*70;
+    h.style.setProperty('--dx',Math.cos(a)*d+'px');
+    h.style.setProperty('--dy',(Math.sin(a)*d-40)+'px');
+    h.style.setProperty('--r',(Math.random()*60-30)+'deg');
+    document.body.appendChild(h);setTimeout(()=>h.remove(),1700);
+  }
+}
+</script>
+</body>
+</html>
